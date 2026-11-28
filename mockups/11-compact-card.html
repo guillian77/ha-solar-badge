@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>ha-solar-card compact — maquette #11</title>
+<style>
+  body{margin:0;padding:20px;background:#111;color:#e1e1e1;font-family:Roboto,system-ui,sans-serif;width:760px}
+  h2{font-size:14px;font-weight:500;color:#9b9b9b;margin:18px 0 8px}
+  h2:first-child{margin-top:0}
+  code{color:#c9c9c9}
+
+  /* Carte */
+  .host{container-type:inline-size}
+  .card{background:#1c1c1c;border:1px solid #2e2e2e;border-radius:12px;box-sizing:border-box}
+  .card-inner{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:12px 16px}
+  .title{font-size:14px;font-weight:500;color:#e1e1e1}
+
+  /* Pastilles de mesure */
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .tile{border:1px solid #333;border-radius:999px;height:32px;padding:0 12px;display:flex;align-items:center;gap:6px;font-size:15px;cursor:pointer}
+  .ico{width:18px;height:18px;fill:#e1e1e1;flex:none}
+  .off{color:#6f6f6f}.off .ico{fill:#6f6f6f}
+  .red .ico{fill:#f44336}
+
+  /* État : pastille teintée */
+  .state{display:flex;align-items:center;gap:6px;height:32px;padding:0 12px;border-radius:999px;font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase}
+  .state svg{width:18px;height:18px;fill:currentColor}
+  .grid-s{--c:#f44336}.auto-s{--c:#4caf50}.exp-s{--c:#ff9800}.none-s{--c:#6f6f6f}
+  .state{color:var(--c);background:color-mix(in srgb,var(--c) 16%,transparent)}
+
+  /* État : liseré */
+  .border{border-left:4px solid var(--c)}
+  .border .state{display:none}
+
+  /* auto : pastille, liseré sous 360 px */
+  @container (max-width:360px){
+    .auto.card{border-left:4px solid var(--c)}
+    .auto .state{display:none}
+  }
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="i-import" viewBox="0 0 24 24"><path d="M14,12L10,8V11H2V13H10V16M20,18V6C20,4.89 19.1,4 18,4H6A2,2 0 0,0 4,6V9H6V6H18V18H6V15H4V18A2,2 0 0,0 6,20H18A2,2 0 0,0 20,18Z"/></symbol>
+  <symbol id="i-auto" viewBox="0 0 24 24"><path d="M18.92,9.36L17.56,10.73A6,6 0 0,1 12,18V16L9,19L12,22V20A8,8 0 0,0 18.92,9.36M12,4V2L9,5L12,8V6A6,6 0 0,1 16.44,15.27L17.8,13.91A8,8 0 0,0 12,4M5.08,14.64L6.44,13.27A6,6 0 0,1 12,6M7.56,8.73L6.2,10.09A8,8 0 0,0 12,20"/></symbol>
+  <symbol id="i-export" viewBox="0 0 24 24"><path d="M23,12L19,8V11H10V13H19V16M1,18V6C1,4.89 1.9,4 3,4H15A2,2 0 0,1 17,6V9H15V6H3V18H15V15H17V18A2,2 0 0,1 15,20H3A2,2 0 0,1 1,18Z"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24"><path d="M8.28,5.45L6.5,4.55L7.76,2H16.24L17.5,4.55L15.72,5.44L15,4H9L8.28,5.45M18.62,8H14.09L13.3,5H10.7L9.91,8H5.38L4.1,10.55L5.89,11.44L6.62,10H17.38L18.1,11.45L19.89,10.56L18.62,8M17.77,22H15.7L15.46,21.1L12,15.9L8.53,21.1L8.3,22H6.23L9.12,11H11.19L10.83,12.35L12,14.1L13.16,12.35L12.81,11H14.88L17.77,22M11.4,15L10.5,13.65L9.32,18.13L11.4,15M14.68,18.12L13.5,13.64L12.6,15L14.68,18.12Z"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M10,20V14H14V20H19V12H22L12,3L2,12H5V20H10Z"/></symbol>
+  <symbol id="i-solar" viewBox="0 0 24 24"><path d="M3.33,16H11V13H4L3.33,16M13,16H20.67L20,13H13V16M21.11,18H13V22H11V18H2.89L4,11H20L21.11,18M20,8H22V10H20V8M2,8H4V10H2V8M11,4H13V7H11V4M15.5,7.6L17.6,5.5L19,6.9L16.9,9L15.5,7.6M5,6.9L6.4,5.5L8.5,7.6L7.1,9L5,6.9Z"/></symbol>
+  <symbol id="i-batt" viewBox="0 0 24 24"><path d="M16.67,4H15V2H9V4H7.33A1.33,1.33 0 0,0 6,5.33V20.67C6,21.4 6.6,22 7.33,22H16.67A1.33,1.33 0 0,0 18,20.67V5.33C18,4.6 17.4,4 16.67,4Z"/></symbol>
+</svg>
+
+<template id="chips">
+  <div class="chips">
+    <div class="tile" title="Réseau"><svg class="ico"><use href="#i-grid"/></svg>276 W</div>
+    <div class="tile" title="Maison"><svg class="ico"><use href="#i-home"/></svg>282 W</div>
+    <div class="tile" title="Solaire"><svg class="ico"><use href="#i-solar"/></svg>4W</div>
+    <div class="tile off" title="Batterie (W)"><svg class="ico"><use href="#i-batt"/></svg>0W</div>
+    <div class="tile red" title="Batterie (%)"><svg class="ico"><use href="#i-batt"/></svg>23.0%</div>
+  </div>
+</template>
+
+<h2>1. <code>state_style: pill</code> (et <code>auto</code> en largeur normale) — GRID</h2>
+<div class="host"><div class="card auto grid-s"><div class="card-inner"><div class="state"><svg><use href="#i-import"/></svg>grid</div><span data-chips></span></div></div></div>
+
+<h2>2. Couleurs d'état : AUTO, EXP, indisponible</h2>
+<div class="host"><div class="card auto-s"><div class="card-inner"><div class="state"><svg><use href="#i-auto"/></svg>auto</div><span data-chips></span></div></div></div>
+<div style="height:8px"></div>
+<div class="host"><div class="card exp-s"><div class="card-inner"><div class="state"><svg><use href="#i-export"/></svg>exp</div><span data-chips></span></div></div></div>
+<div style="height:8px"></div>
+<div class="host"><div class="card none-s"><div class="card-inner"><div class="state"><svg><use href="#i-grid"/></svg>—</div><span data-chips></span></div></div></div>
+
+<h2>3. <code>state_style: border</code> — liseré, sans libellé d'état</h2>
+<div class="host"><div class="card border grid-s"><div class="card-inner"><div class="state"><svg><use href="#i-import"/></svg>grid</div><span data-chips></span></div></div></div>
+
+<h2>4. Avec <code>title: Solaire</code></h2>
+<div class="host"><div class="card auto grid-s"><div class="card-inner"><span class="title">Solaire</span><div class="state"><svg><use href="#i-import"/></svg>grid</div><span data-chips></span></div></div></div>
+
+<h2>5. <code>state_style: auto</code>, carte étroite (&lt; 360 px) — bascule sur le liseré</h2>
+<div class="host" style="width:320px"><div class="card auto grid-s"><div class="card-inner"><div class="state"><svg><use href="#i-import"/></svg>grid</div><span data-chips></span></div></div></div>
+
+<script>
+  const t = document.getElementById('chips');
+  document.querySelectorAll('[data-chips]').forEach(el => el.replaceWith(t.content.cloneNode(true)));
+</script>
+</body>
+</html>
