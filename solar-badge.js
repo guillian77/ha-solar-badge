@@ -435,9 +435,9 @@ class SolarCard extends SolarBase {
     super.setConfig(config);
   }
 
-  // One row of 32px pills (~1 unit); more than 3 measures usually wrap.
+  // State and measures always fit on one row of 32px pills.
   getCardSize() {
-    return this.config && this.measures().length > 3 ? 2 : 1;
+    return 1;
   }
 
   // One pill per configured measure, in display order.
@@ -493,7 +493,6 @@ class SolarCard extends SolarBase {
 
     return html`
       <ha-card class="state-${this.state_style} ${state.color}">
-        ${this.config.title ? html`<span class="title">${this.config.title}</span>` : ""}
         ${this.stateTemplate(state)}
         ${this.measures().map(measure => this.pillTemplate(measure))}
       </ha-card>
@@ -510,12 +509,12 @@ class SolarCard extends SolarBase {
 
       ha-card {
         display: flex;
-        flex-wrap: wrap;
+        flex-wrap: nowrap;
         align-items: center;
-        gap: 8px 12px;
+        gap: 6px;
         height: 100%;
         box-sizing: border-box;
-        padding: 12px 16px;
+        padding: 10px 12px;
         color: var(--primary-text-color);
       }
       /* State colors from the HA theme. */
@@ -523,11 +522,6 @@ class SolarCard extends SolarBase {
       ha-card.orange { --state-color: var(--warning-color, #ff9800); }
       ha-card.green { --state-color: var(--success-color, #4caf50); }
       ha-card.inactive { --state-color: var(--disabled-text-color); }
-
-      .title {
-        font-size: 14px;
-        font-weight: 500;
-      }
 
       /* State and measures share the pill shape. */
       .state,
@@ -545,6 +539,7 @@ class SolarCard extends SolarBase {
 
       /* State: pill tinted with the state color, text shaded for >= 4.5:1. */
       .state {
+        flex: none;
         color: color-mix(in srgb, var(--state-color) 50%, var(--primary-text-color));
         background: color-mix(in srgb, var(--state-color) 16%, transparent);
       }
@@ -563,13 +558,35 @@ class SolarCard extends SolarBase {
         ha-card.state-auto .state { display: none; }
       }
 
-      /* Measures */
+      /* Measures share the remaining width. */
       .pill {
+        flex: 1 1 0;
+        min-width: 0;
+        justify-content: center;
+        gap: 4px;
+        padding: 0 8px;
         border: 1px solid var(--divider-color);
         cursor: pointer;
       }
       .value { font-size: 15px; }
       .pill.inactive { color: var(--disabled-text-color); }
+
+      /* Narrow card: measures without outline, spread over the width. */
+      @container (max-width: 340px) {
+        ha-card {
+          justify-content: space-between;
+          gap: 4px;
+        }
+        .pill {
+          flex: 0 1 auto;
+          border: none;
+          padding: 0 2px;
+          --mdc-icon-size: 16px;
+        }
+        .value { font-size: 14px; }
+        /* Pill style: values only, the state pill takes the room. */
+        ha-card.state-pill .pill ha-icon { display: none; }
+      }
     `;
   }
 }
@@ -613,9 +630,8 @@ class SolarEditor extends LitElement {
       { name: "threshold", selector: { number: { min: 0, mode: "box", unit_of_measurement: "W" } } },
       { name: "battery_power_inversion", selector: { boolean: {} } },
     ];
-    // `title` and `state_style` only exist on the card.
+    // `state_style` only exists on the card.
     if (this._config?.type === "custom:ha-solar-card") {
-      schema.unshift({ name: "title", selector: { text: {} } });
       schema.push({ name: "state_style", selector: { select: { mode: "dropdown", options: [
         { value: "auto", label: "Auto" },
         { value: "pill", label: "Pastille" },
@@ -634,7 +650,6 @@ class SolarEditor extends LitElement {
 
   _computeLabel(schema) {
     return {
-      title: "Titre",
       global_power: "Puissance réseau (W)",
       solar_power: "Production solaire (W)",
       home_power: "Consommation maison (W)",
@@ -690,7 +705,7 @@ if (!customElements.get("ha-solar-editor")) {
 if (!customElements.get("ha-solar-badge")) {
   customElements.define("ha-solar-badge", SolarBadge);
   console.info(
-    `%c 🐲 guillian77/ha-solar-badge %c v2.1.0`,
+    `%c 🐲 guillian77/ha-solar-badge %c v2.1.1`,
     'color: green; font-weight: bold;background: black;',
     'background: grey; font-weight: bold; color: #fff'
   )
